@@ -30,7 +30,7 @@
     <a href="https://discord.gg/vuazbGkqQE">Discord</a>
 </p>
 
-当前版本：**7.0.0**。升级前请阅读 [迁移说明](RELEASE_NOTES.md)；历史变更见 [版本记录](CHANGELOG_CN.md)。
+当前版本：**8.0.0**。升级前请阅读 [迁移说明](RELEASE_NOTES.md)；历史变更见 [版本记录](CHANGELOG_CN.md)。
 
 ## 目录
 
@@ -61,7 +61,7 @@
 | Node.js | [sol-trade-sdk-nodejs](https://github.com/0xfnzero/sol-trade-sdk-nodejs) | 交易构建、签名与多通道提交 | `v12.0.1` |
 | Python | [sol-trade-sdk-python](https://github.com/0xfnzero/sol-trade-sdk-python) | 交易构建、签名与多通道提交 | `v12.0.1` |
 | Go | [sol-trade-sdk-golang](https://github.com/0xfnzero/sol-trade-sdk-golang) | 交易构建、签名与多通道提交 | `v12.0.1` |
-| Rust | [sol-shred-sdk](https://github.com/0xfnzero/sol-shred-sdk) | 原始 Shred 解码与 ShredStream 指令事件 | `v7.0.0` |
+| Rust | [sol-shred-sdk](https://github.com/0xfnzero/sol-shred-sdk) | 原始 Shred 解码与 ShredStream 指令事件 | `v8.0.0` |
 | Rust | [solana-streamer](https://github.com/0xfnzero/solana-streamer) | gRPC / ShredStream 订阅与事件流封装 | `v8.0.0` |
 | Rust | [sol-trade-router-sdk](https://github.com/0xfnzero/sol-trade-router-sdk) | 链上多跳 Router 与客户端 SDK | `v0.5.0` |
 
@@ -72,7 +72,7 @@
 ```toml
 # 添加到您的 Cargo.toml
 [dependencies]
-sol-shred-sdk = "7.0.0"
+sol-shred-sdk = "8.0.0"
 ```
 
 PumpFun create/create_v2 账户布局与 RPC 回归验证：[PUMPFUN_CREATE_LAYOUT.md](docs/PUMPFUN_CREATE_LAYOUT.md)。
@@ -90,7 +90,7 @@ git clone https://github.com/0xfnzero/sol-shred-sdk
 
 ```toml
 # 添加到您的 Cargo.toml
-sol-shred-sdk = { path = "./sol-shred-sdk", version = "7.0.0" }
+sol-shred-sdk = { path = "./sol-shred-sdk", version = "8.0.0" }
 ```
 
 <a id="使用场景"></a>
@@ -188,7 +188,7 @@ let raw = ShredStreamClient::new_with_decode_mode(
 ).await?;
 
 let jito = ShredStreamClient::new_with_decode_mode(
-    ShredDecodeMode::jito_grpc("http://127.0.0.1:10000"),
+    ShredDecodeMode::jito_grpc("http://128.0.0.1:10000"),
 ).await?;
 ```
 
@@ -199,7 +199,7 @@ use sol_shred_sdk::{ShredStreamClient, ShredStreamConfig};
 
 let config = ShredStreamConfig {
     auth_token: std::env::var("SHREDSTREAM_X_TOKEN").ok(),
-    ..ShredStreamConfig::jito_grpc("http://127.0.0.1:10000")
+    ..ShredStreamConfig::jito_grpc("http://128.0.0.1:10000")
 };
 let client = ShredStreamClient::new_with_config(config).await?;
 ```
@@ -465,6 +465,29 @@ See [real RPC examples and validation limits](examples/PUMPSWAP_RPC.md).
 
 
 <a id="许可证"></a>
+
+## Meteora Alpha Vault 充值请求
+
+订阅 `EventType::MeteoraAlphaVaultDepositInstruction`，处理
+`DexEvent::MeteoraAlphaVaultDepositInstruction(e)`。账户字段沿用官方 `deposit`
+IDL：`vault`、`pool`、`escrow`、`source_token`、`token_vault`、`token_mint`、
+`token_program`、`owner`、`event_authority`、`program`。
+`max_amount` 是请求充值上限，单位为 `token_mint` 的最小单位。
+
+这是观察到的**指令**，不是执行后的 `EscrowDeposit`：不能据此判断交易成功、
+实际到账金额或 vault 余额。包装 SOL 的转账/`SyncNative` 不产生此事件。
+仅解析账户完整的外层 Alpha Vault 指令，不能推断第三方合约内部未暴露的 CPI。
+v0 交易可通过 `with_address_lookup_resolver` 接入本地 ALT 缓存，
+或调用显式接收 loaded addresses 的解析接口。解析热路径不调用 RPC。
+
+```sh
+SHREDSTREAM_ENDPOINT=http://your-provider:10000 \
+  cargo run --example meteora_alpha_vault_deposits
+cargo test --test meteora_alpha_vault
+```
+
+服务商鉴权可设置 `SHREDSTREAM_X_TOKEN`。实际充值记账请使用 sol-parser-sdk
+通过 gRPC/RPC 解析的 `MeteoraAlphaVaultEscrowDeposit`，不要与此请求事件累加。
 
 ## 许可证
 

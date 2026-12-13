@@ -1,5 +1,9 @@
 # 版本记录
 
+## v8.0.0 — 2026-12-14
+
+新增 Alpha Vault 充值指令事件，包含账户、max_amount、过滤与 ALT 支持。迁移说明见 [发布说明](RELEASE_NOTES.md)。
+
 ## v6.0.0 — 2026-10-22
 
 同步 SDK、examples、版本导航及 AI 发布规则。请阅读 [发布与迁移说明](RELEASE_NOTES.md)，尤其注意事件精简、V3 默认行为和 Go /v9 模块迁移。

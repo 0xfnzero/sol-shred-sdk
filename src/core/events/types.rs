@@ -4206,3 +4206,22 @@ pub struct PumpFunSweepBondingCurveFeeEvent { pub metadata: EventMetadata, pub t
 pub struct PumpFunCompleteEvent { pub metadata: EventMetadata, pub user: Pubkey,pub mint: Pubkey,pub bonding_curve: Pubkey,pub timestamp: i64,pub quote_mint: Pubkey,}
 #[derive(Debug,Clone,Default,serde::Serialize,serde::Deserialize)]
 pub struct PumpSwapSweepPoolFeeEvent { pub metadata: EventMetadata, pub timestamp: i64,pub pool: Pubkey,pub base_mint: Pubkey,pub quote_mint: Pubkey,pub recipient: Pubkey,pub payer: Pubkey,pub amount: u64,pub bucket: u8,}
+
+/// Official Alpha Vault `deposit` instruction accounts and input budget.
+/// Shred data cannot establish success, executed amount or vault balance.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MeteoraAlphaVaultDepositInstructionEvent {
+    pub metadata: EventMetadata,
+    pub vault: Pubkey,
+    pub pool: Pubkey,
+    pub escrow: Pubkey,
+    pub source_token: Pubkey,
+    pub token_vault: Pubkey,
+    pub token_mint: Pubkey,
+    pub token_program: Pubkey,
+    pub owner: Pubkey,
+    pub event_authority: Pubkey,
+    pub program: Pubkey,
+    /// Maximum requested deposit, in raw token_mint units. Not actual received funds.
+    pub max_amount: u64,
+}

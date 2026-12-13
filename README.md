@@ -30,7 +30,7 @@
     <a href="https://discord.gg/vuazbGkqQE">Discord</a>
 </p>
 
-Current version: **7.0.0**. Read the [migration notes](RELEASE_NOTES.md) before upgrading; see the [changelog](CHANGELOG.md) for historical changes.
+Current version: **8.0.0**. Read the [migration notes](RELEASE_NOTES.md) before upgrading; see the [changelog](CHANGELOG.md) for historical changes.
 
 ## Contents
 
@@ -60,7 +60,7 @@ Repositories are versioned independently; follow each SDK’s installation guide
 | Node.js | [sol-trade-sdk-nodejs](https://github.com/0xfnzero/sol-trade-sdk-nodejs) | Transaction building, signing and multi-channel submission | `v12.0.1` |
 | Python | [sol-trade-sdk-python](https://github.com/0xfnzero/sol-trade-sdk-python) | Transaction building, signing and multi-channel submission | `v12.0.1` |
 | Go | [sol-trade-sdk-golang](https://github.com/0xfnzero/sol-trade-sdk-golang) | Transaction building, signing and multi-channel submission | `v12.0.1` |
-| Rust | [sol-shred-sdk](https://github.com/0xfnzero/sol-shred-sdk) | Raw shred decoding and ShredStream instruction events | `v7.0.0` |
+| Rust | [sol-shred-sdk](https://github.com/0xfnzero/sol-shred-sdk) | Raw shred decoding and ShredStream instruction events | `v8.0.0` |
 | Rust | [solana-streamer](https://github.com/0xfnzero/solana-streamer) | gRPC / ShredStream subscriptions and event streaming | `v8.0.0` |
 | Rust | [sol-trade-router-sdk](https://github.com/0xfnzero/sol-trade-router-sdk) | On-chain multi-hop router and client SDK | `v0.5.0` |
 
@@ -71,7 +71,7 @@ Repositories are versioned independently; follow each SDK’s installation guide
 ```toml
 # Add to your Cargo.toml
 [dependencies]
-sol-shred-sdk = "7.0.0"
+sol-shred-sdk = "8.0.0"
 ```
 
 PumpFun create/create_v2 account layout and RPC regression details: [PUMPFUN_CREATE_LAYOUT.md](docs/PUMPFUN_CREATE_LAYOUT.md).
@@ -89,7 +89,7 @@ Add the dependency to your `Cargo.toml`:
 
 ```toml
 # Add to your Cargo.toml
-sol-shred-sdk = { path = "./sol-shred-sdk", version = "7.0.0" }
+sol-shred-sdk = { path = "./sol-shred-sdk", version = "8.0.0" }
 ```
 
 <a id="what-this-sdk-provides"></a>
@@ -203,7 +203,7 @@ let raw = ShredStreamClient::new_with_decode_mode(
 ).await?;
 
 let jito = ShredStreamClient::new_with_decode_mode(
-    ShredDecodeMode::jito_grpc("http://127.0.0.1:10000"),
+    ShredDecodeMode::jito_grpc("http://128.0.0.1:10000"),
 ).await?;
 ```
 
@@ -215,7 +215,7 @@ use sol_shred_sdk::{ShredStreamClient, ShredStreamConfig};
 
 let config = ShredStreamConfig {
     auth_token: std::env::var("SHREDSTREAM_X_TOKEN").ok(),
-    ..ShredStreamConfig::jito_grpc("http://127.0.0.1:10000")
+    ..ShredStreamConfig::jito_grpc("http://128.0.0.1:10000")
 };
 let client = ShredStreamClient::new_with_config(config).await?;
 ```
@@ -593,6 +593,32 @@ execution; they do not establish production ShredStream latency.
 
 
 <a id="license"></a>
+
+## Meteora Alpha Vault deposit requests
+
+Subscribe to `EventType::MeteoraAlphaVaultDepositInstruction` and handle
+`DexEvent::MeteoraAlphaVaultDepositInstruction(e)`. The official `deposit`
+accounts are exposed as `vault`, `pool`, `escrow`, `source_token`, `token_vault`,
+`token_mint`, `token_program`, `owner`, `event_authority`, and `program`.
+`max_amount` is the maximum requested deposit in raw `token_mint` units.
+
+This is an observed **instruction**, not `EscrowDeposit`: Shred cannot tell
+whether it succeeded, how much arrived, or the resulting vault balance.
+SOL transfers/`SyncNative` do not emit this event. Only direct outer Alpha Vault
+instructions with resolved accounts are supported; hidden third-party CPI
+calls cannot be inferred. For v0 transactions, supply ALT addresses through
+`with_address_lookup_resolver` using a local cache or the explicit loaded-address
+parser. No RPC is performed by parsing.
+
+```sh
+SHREDSTREAM_ENDPOINT=http://your-provider:10000 \
+  cargo run --example meteora_alpha_vault_deposits
+cargo test --test meteora_alpha_vault
+```
+
+Set optional `SHREDSTREAM_X_TOKEN` for provider authentication. Use
+sol-parser-sdk's `MeteoraAlphaVaultEscrowDeposit` execution event via gRPC/RPC
+when you need confirmed deposit accounting; do not sum it with this request.
 
 ## License
 

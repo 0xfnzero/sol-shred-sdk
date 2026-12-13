@@ -20,8 +20,8 @@ use crate::core::events::{
 };
 use crate::grpc::types::EventTypeFilter;
 use crate::instr::program_ids::{
-    METEORA_DAMM_V2_PROGRAM_ID, METEORA_DLMM_PROGRAM_ID, METEORA_POOLS_PROGRAM_ID,
-    ORCA_WHIRLPOOL_PROGRAM_ID, PUMPSWAP_PROGRAM_ID, PUMP_FEES_PROGRAM_ID,
+    METEORA_ALPHA_VAULT_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID, METEORA_DLMM_PROGRAM_ID,
+    METEORA_POOLS_PROGRAM_ID, ORCA_WHIRLPOOL_PROGRAM_ID, PUMPSWAP_PROGRAM_ID, PUMP_FEES_PROGRAM_ID,
     RAYDIUM_AMM_V4_PROGRAM_ID, RAYDIUM_CLMM_PROGRAM_ID, RAYDIUM_CPMM_PROGRAM_ID,
     RAYDIUM_LAUNCHLAB_PROGRAM_ID,
 };
@@ -55,6 +55,7 @@ fn supported_unified_outer_programs() -> &'static [Pubkey] {
         METEORA_POOLS_PROGRAM_ID,
         METEORA_DAMM_V2_PROGRAM_ID,
         METEORA_DLMM_PROGRAM_ID,
+        METEORA_ALPHA_VAULT_PROGRAM_ID,
     ]
 }
 
@@ -318,7 +319,8 @@ fn dispatch_shred_outer(
     if !unified_outer_data_may_parse(*program_id, data) {
         return;
     }
-    if !best_effort && !instruction_keys_resolved(program_id_index, ix_accounts, static_keys.len())
+    if (!best_effort || *program_id == METEORA_ALPHA_VAULT_PROGRAM_ID)
+        && !instruction_keys_resolved(program_id_index, ix_accounts, static_keys.len())
     {
         return;
     }
@@ -446,6 +448,10 @@ fn parse_unknown_program_outer(
     }
 
     for &program_id in supported_unified_outer_programs() {
+        // Never attribute an unknown wrapper to Alpha Vault by a shared discriminator.
+        if program_id == METEORA_ALPHA_VAULT_PROGRAM_ID {
+            continue;
+        }
         if !is_supported_unified_outer_program(&program_id, filter) {
             continue;
         }
@@ -489,6 +495,8 @@ fn is_supported_unified_outer_program(
         f.includes_meteora_pools()
     } else if *program_id == METEORA_DAMM_V2_PROGRAM_ID {
         f.includes_meteora_damm_v2()
+    } else if *program_id == METEORA_ALPHA_VAULT_PROGRAM_ID {
+        f.should_include(crate::grpc::EventType::MeteoraAlphaVaultDepositInstruction)
     } else if *program_id == METEORA_DLMM_PROGRAM_ID {
         f.includes_meteora_dlmm()
     } else {

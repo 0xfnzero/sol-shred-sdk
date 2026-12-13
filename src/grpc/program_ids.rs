@@ -15,6 +15,7 @@ pub const ORCA_WHIRLPOOL_PROGRAM_ID: &str = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGf
 pub const METEORA_POOLS_PROGRAM_ID: &str = "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB";
 pub const METEORA_DAMM_V2_PROGRAM_ID: &str = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG";
 pub const METEORA_DLMM_PROGRAM_ID: &str = "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo";
+pub const METEORA_ALPHA_VAULT_PROGRAM_ID: &str = "vaU6kP7iNEGkbmPkLmZfGwiGxd4Mob24QQCie5R9kd2";
 pub const METEORA_DBC_PROGRAM_ID: &str = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
 
 pub use crate::instr::program_ids::{
@@ -33,6 +34,10 @@ pub use crate::instr::program_ids::PUMP_FEES_PROGRAM_ID as PUMPSWAP_FEES_PROGRAM
 
 pub static PROTOCOL_PROGRAM_IDS: Lazy<HashMap<Protocol, Vec<&'static str>>> = Lazy::new(|| {
     let mut map = HashMap::new();
+    map.insert(
+        Protocol::MeteoraAlphaVault,
+        vec![METEORA_ALPHA_VAULT_PROGRAM_ID],
+    );
     map.insert(Protocol::PumpFun, vec![PUMPFUN_PROGRAM_ID]);
     map.insert(Protocol::PumpSwap, vec![PUMPSWAP_PROGRAM_ID]);
     map.insert(Protocol::PumpFees, vec![PUMPSWAP_FEES_PROGRAM_ID]);

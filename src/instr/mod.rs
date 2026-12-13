@@ -2,6 +2,7 @@
 //!
 //! 包含所有 DEX 协议的指令解析器实现
 
+pub mod meteora_alpha_vault;
 pub mod meteora_amm;
 pub mod meteora_damm;
 pub mod meteora_dlmm;
@@ -285,6 +286,8 @@ pub(crate) fn instruction_data_may_parse(program_id: &Pubkey, instruction_data: 
         supports_clmm_instruction(disc)
     } else if *program_id == ORCA_WHIRLPOOL_PROGRAM_ID {
         supports_orca_instruction(disc)
+    } else if *program_id == METEORA_ALPHA_VAULT_PROGRAM_ID {
+        disc == meteora_alpha_vault::DEPOSIT && instruction_data.len() == 16
     } else if *program_id == METEORA_POOLS_PROGRAM_ID {
         supports_meteora_pools_instruction(disc)
     } else {
@@ -340,6 +343,23 @@ pub fn parse_instruction_unified(
     // 快速检查指令数据长度，避免无效解析
     if instruction_data.is_empty() {
         return None;
+    }
+
+    if *program_id == METEORA_ALPHA_VAULT_PROGRAM_ID {
+        if event_type_filter.is_some_and(|f| {
+            !f.should_include(crate::grpc::EventType::MeteoraAlphaVaultDepositInstruction)
+        }) {
+            return None;
+        }
+        let metadata = crate::logs::utils::create_metadata_simple(
+            signature,
+            slot,
+            tx_index,
+            block_time_us,
+            *program_id,
+            grpc_recv_us,
+        );
+        return meteora_alpha_vault::parse_instruction(instruction_data, accounts, metadata);
     }
 
     if *program_id == METEORA_DBC_PROGRAM_ID {

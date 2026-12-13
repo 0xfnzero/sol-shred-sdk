@@ -114,3 +114,5 @@ A decoded instruction is not an executed fill: intermediate amounts require
 execution metadata, and the route's total input must not be copied into every hop.
 All-AMM routes do not produce PumpFun callbacks. 中文：此示例只回放指令，Shred
 回调中的成交量为零不代表真实成交为零；原始输入可由调用者继续处理。
+
+- `meteora_alpha_vault_deposits`: subscribe to direct Alpha Vault deposit **requests** (accounts and `max_amount`), not confirmed deposits. Set `SHREDSTREAM_ENDPOINT` and optional `SHREDSTREAM_X_TOKEN`.

@@ -149,6 +149,8 @@ pub enum DexEvent {
     PumpFunSweepBondingCurveFee(PumpFunSweepBondingCurveFeeEvent),
     PumpFunComplete(PumpFunCompleteEvent),
     PumpSwapSweepPoolFee(PumpSwapSweepPoolFeeEvent),
+    /// Observed deposit request, not an executed EscrowDeposit.
+    MeteoraAlphaVaultDepositInstruction(MeteoraAlphaVaultDepositInstructionEvent),
 }
 
 // 静态默认 EventMetadata，用于 Error 事件
@@ -213,6 +215,7 @@ impl DexEvent {
             DexEvent::MeteoraDammV2InitializeReward(e) => &e.metadata,
             DexEvent::MeteoraDammV2FundReward(e) => &e.metadata,
             DexEvent::MeteoraDammV2ClaimReward(e) => &e.metadata,
+            DexEvent::MeteoraAlphaVaultDepositInstruction(e) => &e.metadata,
             DexEvent::MeteoraDbcSwap(e) => &e.metadata,
             DexEvent::MeteoraDbcInitializePool(e) => &e.metadata,
             DexEvent::MeteoraDbcCurveComplete(e) => &e.metadata,
@@ -352,6 +355,7 @@ impl DexEvent {
             DexEvent::MeteoraDammV2InitializeReward(e) => Some(&mut e.metadata),
             DexEvent::MeteoraDammV2FundReward(e) => Some(&mut e.metadata),
             DexEvent::MeteoraDammV2ClaimReward(e) => Some(&mut e.metadata),
+            DexEvent::MeteoraAlphaVaultDepositInstruction(e) => Some(&mut e.metadata),
             DexEvent::MeteoraDbcSwap(e) => Some(&mut e.metadata),
             DexEvent::MeteoraDbcInitializePool(e) => Some(&mut e.metadata),
             DexEvent::MeteoraDbcCurveComplete(e) => Some(&mut e.metadata),

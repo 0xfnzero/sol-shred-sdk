@@ -17,6 +17,7 @@ pub enum Protocol {
     MeteoraDammV2,
     MeteoraDlmm,
     MeteoraDbc,
+    MeteoraAlphaVault,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -163,6 +164,8 @@ pub enum EventType {
     PumpFunPostCompleteBuy,
     PumpFunSweepBondingCurveFee,
     PumpSwapSweepPoolFee,
+    /// Alpha Vault deposit request; max_amount is not the executed amount.
+    MeteoraAlphaVaultDepositInstruction,
 }
 
 #[derive(Debug, Clone)]
@@ -571,6 +574,9 @@ pub fn event_type_from_dex_event(event: &crate::core::events::DexEvent) -> Optio
         }
         DexEvent::MeteoraDammV2FundReward(_) => Some(EventType::MeteoraDammV2FundReward),
         DexEvent::MeteoraDammV2ClaimReward(_) => Some(EventType::MeteoraDammV2ClaimReward),
+        DexEvent::MeteoraAlphaVaultDepositInstruction(_) => {
+            Some(EventType::MeteoraAlphaVaultDepositInstruction)
+        }
         DexEvent::MeteoraDbcSwap(_) => Some(EventType::MeteoraDbcSwap),
         DexEvent::MeteoraDbcInitializePool(_) => Some(EventType::MeteoraDbcInitializePool),
         DexEvent::MeteoraDbcCurveComplete(_) => Some(EventType::MeteoraDbcCurveComplete),
